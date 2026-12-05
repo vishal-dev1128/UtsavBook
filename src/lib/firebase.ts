@@ -22,6 +22,7 @@ import firebaseConfig from '../../firebase-applet-config.json';
 const app = initializeApp(firebaseConfig);
 
 function createFirestoreInstance(): Firestore {
+  const dbId = firebaseConfig.firestoreDatabaseId || '(default)';
   try {
     return initializeFirestore(
       app,
@@ -32,7 +33,7 @@ function createFirestoreInstance(): Firestore {
         experimentalForceLongPolling: true,
         ignoreUndefinedProperties: true,
       },
-      firebaseConfig.firestoreDatabaseId
+      dbId
     );
   } catch {
     try {
@@ -43,10 +44,14 @@ function createFirestoreInstance(): Firestore {
           experimentalForceLongPolling: true,
           ignoreUndefinedProperties: true,
         },
-        firebaseConfig.firestoreDatabaseId
+        dbId
       );
     } catch {
-      return getFirestore(app, firebaseConfig.firestoreDatabaseId);
+      try {
+        return getFirestore(app, dbId);
+      } catch {
+        return getFirestore(app);
+      }
     }
   }
 }
